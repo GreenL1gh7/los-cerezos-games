@@ -39,7 +39,7 @@ test("platform routes, redirects, and both game APIs work end-to-end", async (t)
   const { games } = await gamesRes.json();
   assert.deepEqual(
     games.map((g) => g.slug),
-    ["monopoly", "flip", "rasp"],
+    ["monopoly", "flip", "mafia", "rasp"],
   );
 
   const healthRes = await fetch(`${base}/api/health`);
@@ -136,6 +136,27 @@ test("platform routes, redirects, and both game APIs work end-to-end", async (t)
   assert.ok(raspCreate.status === 200 || raspCreate.status === 201);
   const raspRoom = await raspCreate.json();
   assert.ok(raspRoom.room || raspRoom.code, "Rasp room code should be returned");
+
+  // Mafia 3D routes, Three.js bundle & room creation API
+  const mafiaNoSlash = await fetch(`${base}/mafia`, { redirect: "manual" });
+  assert.equal(mafiaNoSlash.status, 302);
+  assert.equal(mafiaNoSlash.headers.get("location"), "/mafia/");
+
+  const mafiaHtml = await (await fetch(`${base}/mafia/`)).text();
+  assert.match(mafiaHtml, /mafia-app\.mjs/);
+  assert.match(mafiaHtml, /\/platform\/nav\.mjs/);
+
+  const threeMod = await fetch(`${base}/mafia/vendor/three.module.min.js`, { method: "HEAD" });
+  assert.equal(threeMod.status, 200);
+
+  const mafiaCreate = await fetch(`${base}/api/mafia`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "create", name: "Дон", avatar: 0 }),
+  });
+  assert.equal(mafiaCreate.status, 201);
+  const mafiaRoom = await mafiaCreate.json();
+  assert.ok(mafiaRoom.room && mafiaRoom.key, "Mafia room and key should be returned");
 
   // Path traversal protection
   const traversal = await fetch(`${base}/platform/%2e%2e/server.mjs`);
