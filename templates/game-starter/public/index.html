@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fbfbf4" />
+    <title>Новая игра</title>
+    <link rel="icon" href="/platform/favicon.svg" />
+    <link rel="stylesheet" href="/platform/nav.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="/platform/theme.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <!-- Общий переключатель игр платформы -->
+        <span data-platform-nav></span>
+        <strong class="title">Новая игра</strong>
+        <span class="grow"></span>
+        <button type="button" class="btn" id="themeToggle" aria-label="Сменить тему">Тема</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <h1>Шаблон игры готов</h1>
+      <p>Редактируйте <code>public/index.html</code>, <code>public/style.css</code> и <code>public/app.mjs</code>.</p>
+      <button type="button" class="btn primary" id="demoBtn">Нажатий: 0</button>
+    </main>
+
+    <script type="module" src="app.mjs"></script>
+    <script type="module" src="/platform/nav.mjs"></script>
+  </body>
+</html>

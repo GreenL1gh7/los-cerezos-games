@@ -1,0 +1,18 @@
+[Unit]
+Description=Los Cerezos Games (slopopopiya.fun)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/los-cerezos-games
+Environment=PORT=4173
+Environment=HOST=127.0.0.1
+Environment=DATA_DIR=/var/lib/los-cerezos-games
+Environment=PUBLIC_ORIGIN=https://slopopopiya.fun
+ExecStart=/usr/bin/env node server.mjs
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

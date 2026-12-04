@@ -1,0 +1,148 @@
+.club-panel,
+.club-form {
+  display: grid;
+  gap: 12px;
+  color: #233c31;
+}
+.club-account,
+.club-section,
+.club-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.club-account {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #ecf2e7;
+}
+.club-panel .modal-primary,
+.club-panel .modal-secondary,
+.club-account .modal-secondary,
+.club-section .modal-secondary {
+  margin: 0;
+}
+.club-account .modal-secondary,
+.club-section .modal-secondary {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.club-section h3 {
+  margin: 0;
+  font: 700 20px var(--serif);
+}
+.club-list > div,
+.club-history article {
+  padding: 12px 0;
+  border-top: 1px solid #d5ddcf;
+}
+.club-list strong,
+.club-history strong {
+  overflow-wrap: anywhere;
+}
+.club-panel small,
+.club-history small {
+  display: block;
+  margin-top: 3px;
+  color: #526657;
+}
+.club-code > div {
+  display: flex;
+  gap: 8px;
+}
+.club-code input {
+  min-width: 0;
+  flex: 1;
+  text-transform: uppercase;
+}
+.club-code button,
+.club-link {
+  border: 1px solid #b7c5ad;
+  background: #f2f5e9;
+  color: #254736;
+  border-radius: 9px;
+  padding: 8px 12px;
+  white-space: nowrap;
+  font: 650 14px var(--sans);
+  text-decoration: none;
+}
+.club-history .club-link {
+  display: inline-block;
+  margin-top: 9px;
+}
+.club-history article b {
+  color: #356448;
+  white-space: nowrap;
+}
+.club-form p,
+.club-panel p {
+  margin: 2px 0;
+}
+.club-seats {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  display: grid;
+  gap: 5px;
+}
+.club-seats li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #f1f4ea;
+}
+.club-seats small {
+  color: #48634f;
+  font-weight: 650;
+}
+.club-settings {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.club-settings input,
+.club-settings select,
+.club-form input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #bdcabb;
+  background: #fffef8;
+  color: #203d2e;
+  border-radius: 8px;
+}
+@media (max-width: 440px) {
+  .club-code > div {
+    flex-wrap: wrap;
+  }
+  .club-account,
+  .club-section {
+    flex-wrap: wrap;
+  }
+  .club-history article {
+    font-size: 14px;
+  }
+}
+
+.club-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.club-totals span {
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: #f1f4ea;
+  color: #465f4e;
+  text-align: center;
+  font: 600 12px var(--sans);
+}
+.club-totals b {
+  display: block;
+  font: 700 21px var(--serif);
+  color: #214634;
+}

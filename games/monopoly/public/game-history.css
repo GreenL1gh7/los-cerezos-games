@@ -1,0 +1,197 @@
+.history-filters {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.history-filters label {
+  flex: 1;
+  min-width: 0;
+  font: 600 12px var(--sans);
+}
+.history-filters select,
+.owner-select select {
+  margin-top: 4px;
+  padding: 7px;
+}
+.deed-ledger {
+  margin: 12px 0;
+  border-block: 1px solid #c3ccba;
+  padding: 8px 0;
+}
+.deed-ledger summary {
+  cursor: pointer;
+  font: 700 16px var(--serif);
+  color: #2b4936;
+}
+.deed-ledger summary small {
+  display: block;
+  margin: 3px 0 0 15px;
+  font: 550 12px var(--sans);
+  color: #56634e;
+}
+.deed-ledger h4 {
+  margin: 13px 0 5px;
+  font: 700 15px var(--serif);
+}
+.deed-ledger p,
+.ledger-owner {
+  font: 500 13px var(--sans);
+}
+.owner-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font: 600 12px var(--sans);
+}
+.owner-select select {
+  width: auto;
+  max-width: 76%;
+}
+.investment-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 9px 0;
+}
+.investment-stats > div {
+  background: #eef2e6;
+  padding: 6px;
+  border-radius: 4px;
+}
+.investment-stats dt {
+  font: 500 11px/1.2 var(--sans);
+  color: #56644f;
+}
+.investment-stats dd {
+  margin: 4px 0 0;
+  font: 700 16px var(--serif);
+}
+.rent-payers,
+.property-timeline,
+.auction-stream {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rent-payers li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px dotted #c5cdbd;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.rent-payers small {
+  margin-left: auto;
+  color: #697461;
+}
+.property-timeline li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 6px;
+  border-bottom: 1px solid #d2d9ca;
+  padding: 6px 0;
+  font-size: 12px;
+}
+.property-timeline small {
+  grid-column: 1/-1;
+  color: #65705e;
+}
+.property-timeline b {
+  align-self: center;
+}
+dialog[data-kind="auction"] {
+  width: min(540px, calc(100% - 20px));
+}
+.auction-score {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.auction-score > div {
+  background: #eff2e5;
+  padding: 8px 11px;
+  border-radius: 5px;
+}
+.auction-score small {
+  display: block;
+  font: 550 12px var(--sans);
+}
+.auction-score b {
+  font: 700 22px/1.15 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.auction-stream {
+  height: clamp(100px, 25dvh, 205px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid #acbda7;
+  scrollbar-width: thin;
+  background: #fbfbf3;
+}
+.auction-event {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 4px;
+  border-bottom: 1px dotted #ccd4c3;
+  font: 500 13px var(--sans);
+}
+.auction-event time {
+  font-size: 10px;
+  color: #677464;
+}
+.auction-event b {
+  white-space: nowrap;
+}
+.auction-event.won {
+  background: #e1eddc;
+}
+.auction-event.pass,
+.auction-event.timeout {
+  color: #61715e;
+}
+.auction-next {
+  margin: 10px 0 !important;
+  font: 650 14px var(--sans);
+}
+.auction-entry {
+  display: grid;
+  grid-template-columns: minmax(95px, 0.7fr) minmax(0, 1fr);
+  gap: 7px;
+}
+.auction-entry input {
+  font-size: 18px;
+}
+.auction-entry .modal-primary {
+  margin: 0;
+}
+.auction-chips {
+  display: flex;
+  gap: 6px;
+  margin: 7px 0;
+}
+.auction-chips button {
+  flex: 1;
+  background: #f2edda;
+  border: 1px solid #c6b68e;
+  color: #50421e;
+  padding: 7px 3px;
+  border-radius: 16px;
+  font: 650 13px var(--sans);
+  cursor: pointer;
+}
+.auction-chips button:focus-visible,
+.auction-chips button:hover:not(:disabled) {
+  background: #eee1bc;
+}
+.auction-chips button:disabled {
+  opacity: 0.4;
+}
+.auction-score .participant img {
+  height: 1.4em;
+  width: 1.4em;
+}

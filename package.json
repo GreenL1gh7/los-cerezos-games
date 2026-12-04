@@ -1,0 +1,15 @@
+{
+  "name": "los-cerezos-games",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Игровая платформа Los Cerezos Games (slopopopiya.fun): Слопопопия, FLIP'ОПОПИЯ и будущие браузерные игры",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node scripts/check-games.mjs",
+    "test": "node --test test/*.test.mjs games/monopoly/test/*.test.mjs"
+  }
+}

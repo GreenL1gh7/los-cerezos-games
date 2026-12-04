@@ -1,0 +1,48 @@
+dialog.bank-award {
+  box-sizing: border-box;
+  width: min(50rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: clamp(.55rem, 1.8vw, 1.15rem);
+  color: #fff4d9;
+  background: radial-gradient(ellipse at 50% 5%, #853e37, #502223 70%, #391d20);
+  border: 1px solid #d3b173;
+  border-radius: 1rem;
+  text-align: center;
+  box-shadow: 0 1.5rem 5rem #160f11aa;
+}
+dialog.bank-award::backdrop { background: #13110edb; }
+.award-paper {
+  display: grid;
+  justify-items: center;
+  gap: clamp(.55rem, 2vh, 1.15rem);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 3px double #c59a62;
+  border-radius: .55rem;
+}
+.award-issuer { color: #f4d192; letter-spacing: .17em; text-transform: uppercase; font-size: .85rem; font-weight: 700; }
+.bank-award h2 { color: #fff1d2; margin: 0; font: 700 clamp(2.2rem, 6.5vw, 4.8rem)/1 Georgia, serif; text-wrap: balance; }
+.award-seal {
+  display: grid; place-items: center;
+  width: clamp(4rem, 12vh, 7.2rem); aspect-ratio: 1;
+  color: #593717; background: linear-gradient(140deg, #fff0ad, #d3a044 70%, #efd786);
+  border: .35rem double #a27232; border-radius: 50%;
+  outline: 1px dashed #f3d187; outline-offset: .18rem;
+  box-shadow: 0 .22rem 0 #926427;
+  font: italic bold clamp(2.2rem, 6vh, 3.75rem)/1 Georgia, serif;
+}
+.bank-award p { margin: 0; max-width: 36ch; color: #f7e2c9; font-size: clamp(1rem, 2.3vw, 1.3rem); line-height: 1.4; }
+.award-laureate .participant { color: #fff2db; background: #fff6de; padding: .15em .65em .15em .35em; border-radius: 3rem; font-size: clamp(1.35rem, 3vw, 2rem); }
+.award-laureate .participant span { color: #382319; }
+.award-laureate .participant img { width: 1.65em; height: 1.65em; }
+.award-amount b { color: #b5f0bd; white-space: nowrap; }
+.bank-award button {
+  padding: .8em 2.3em; border: none; border-radius: 2em; background: #f8dda3;
+  color: #482322; font-size: 1rem; font-weight: 750; cursor: pointer;
+}
+.bank-award button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.bank-award[open] { animation: award-arrives .45s ease-out both; }
+  @keyframes award-arrives { from { opacity: 0; transform: translateY(1.25rem) scale(.94); } to { opacity: 1; transform: none; } }
+}

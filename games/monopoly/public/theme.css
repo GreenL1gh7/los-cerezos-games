@@ -1,0 +1,211 @@
+#themeToggle svg:last-child,
+:root[data-theme="dark"] #themeToggle svg:first-child { display: none; }
+:root[data-theme="dark"] #themeToggle svg:last-child { display: block; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101816;
+  --surface: #1b2823;
+  --raised: #24342d;
+  --selected: #30473a;
+  --ink: #edeedf;
+  --muted: #b4c1b4;
+  --line: #43574c;
+  --green: #38684d;
+  --accent: #b7dab2;
+  --gold: #e7c38b;
+  --gain: #94dfaf;
+  --loss: #ffab98;
+  --red: #db8c73;
+  background: var(--paper);
+
+  body { background-image: radial-gradient(#b5c7a70b .75px, transparent .85px); }
+  #game > header { background: #17211e; border-color: var(--line); }
+  .brandmark { background: #325540; color: #f1e8cb; }
+  .avatar { background: #3d382d; border-color: #71644f; }
+  .round-btn, .btn, .modal-secondary { border-color: var(--line); }
+  .btn, .panel, .action-dock button, .lab-panel { background: var(--surface); border-color: var(--line); }
+  .room-tag, .board-footer, .wallet > small, .player-name em, .log-row time,
+  .empty-assets, .edition-label, .chat-message time { color: var(--muted); }
+  .text-btn, .history-link, .more, .tab.selected, .place-button, .lab-exit,
+  .lab-hint button, .lab-tools summary { color: var(--accent); }
+  .round-btn:hover, .quiet:hover, .text-btn:hover { color: var(--gold); }
+  .btn:hover, .action-dock button:hover, .history-link:hover { background: var(--raised); }
+  .action-dock button.has-incoming { background: #493c29; border-color: #aa8650; }
+  .wallet, .action-dock, .player-row, .panel, .panel-head, .log-row, .history-link,
+  .board-footer, .rules, .property-list button, .facts > div,
+  .lab-tools, .lab-perspective, .tariff td, .tariff th { border-color: var(--line); }
+  .number-pill, .log-row > span, .history-scroll h3, .lab-phase, .online-mark {
+    background: var(--raised); color: var(--accent); border-color: var(--line);
+  }
+
+  /* Street groups and player ownership keep their original pigments. */
+  .frame { background: #233c30; box-shadow: inset 0 0 0 3px #43644e, inset 0 0 0 5px #75826a, 0 5px 0 #0e1a14, 0 12px 25px #0008; }
+  .board { background: #596b5a; border-color: #71816c; }
+  .tile {
+    --shine: #34443a;
+    background: linear-gradient(148deg, #ffffff09, transparent 48%), #2b3a31;
+    color: #f2efdf; box-shadow: inset 1px 1px #98ad970d, inset -1px -1px #101b173b;
+  }
+  .tile:hover, .tile:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+  .tile small { color: #d0d7c8; }
+  .tile.t-start, .t-park .corner-art, .t-chance .tile-icon { color: #ffaf91; }
+  .t-chest .tile-icon, .t-jail .corner-art { color: #eaca93; }
+  .t-arrest .corner-art { color: #9ccce4; }
+  .tile.mortgaged { background-color: #40392b; }
+  .tile small.mortgage-tag { color: #fff1ce; background: #584328; }
+  .tile.build-target { background: #36583b; }
+  .center { --shine: #304736; background-color: #2c4436; box-shadow: inset 0 0 40px #0a191676; }
+  .city-wrap { mix-blend-mode: luminosity; opacity: .72; }
+  .city-wrap img { filter: brightness(.75) contrast(1.1); }
+  .center-stars, .edition { color: #c2cdb2; }
+  .edition span { background: #9da88d; }
+  .deck-chance { background-color: #765339; color: #f2d8ac; }
+  .deck-chance span { color: #f2d8ac; }
+  .deck-chest { background-color: #4f6750; color: #dce6c9; }
+  .field-roll span, .throw-result { background: #243c2f; color: #f3edcf; }
+  .zoomed .board-area { background: var(--paper); }
+
+  .player-row.active, .player-row:hover { background: var(--selected); }
+  .player-row .player-name strong { color: color-mix(in srgb, var(--seat) 42%, #f7f4e9); }
+  .participant, .cash-receipt .participant, .cash-leg .participant {
+    color: color-mix(in srgb, var(--pc) 42%, #f7f4e9);
+  }
+  .token, .token:has(.miniature-portrait) {
+    background: radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--pc) 25%, transparent), transparent 72%);
+  }
+  .mini-deed, .mini-deed.complete { background: #314136; color: var(--ink); }
+  .cg-capital, .cg-total, .cg-chance, .cg-total .cg-legend, .cg-legend { color: var(--ink); }
+  .cg-total > span, .cg-chance > span { color: var(--muted); }
+  .cg-legend, .cg-standing > .cash-delta, .wallet .cash-delta { background: var(--raised); border-color: var(--line); }
+  .cg-cash { --fill: #2f503d; --ink: #d7f3d4; }
+  .cg-land { --fill: #3b4d55; --ink: #d9eaf0; }
+  .cg-buildings { --fill: #594934; --ink: #f3dfc2; }
+  .cg-debt-track { background: #39342d; }
+  .cg-debt-track b { color: #fae2c5; background: repeating-linear-gradient(135deg,#5c4936 0 4px,#514230 4px 8px); }
+  .player-row[data-cash="in"] { background: #274332; }
+  .player-row[data-cash="out"] { background: #483730; }
+  .cash-plus, [data-cash="in"] .balance-value, .cash-delta .cash-plus,
+  .cash-receipt .cash-plus, .cash-leg .cash-plus { color: var(--gain); }
+  .cash-minus, [data-cash="out"] .balance-value, .cash-delta .cash-minus,
+  .cash-receipt .cash-minus, .cash-leg .cash-minus { color: var(--loss); }
+
+  dialog:not(.physical-card):not(#moneyNotices), .paper-face, .flip-sheet,
+  .card-close, .lab-perspective select { background: var(--surface); color: var(--ink); border-color: var(--line); }
+  dialog::backdrop { background: #050b09bd; }
+  dialog p, dialog li, .log-row p { color: var(--muted); }
+  dialog input, dialog select, .club-settings :is(input, select), .club-form input,
+  .lab-panel select, #chatForm.chat-compose { background: #131e19; border-color: var(--line); color: var(--ink); }
+  input::placeholder { color: #9dac9e; }
+  .modal-primary, .fill-action { color: #f4f7ec; background: var(--green); border-color: #5e8868; }
+  .outline-action, .finance-list .finance-item .outline-action, .lab-commands button,
+  .visit-buttons button, .visit-pop > button, .visit-section button, .cleaning-wallet button {
+    color: var(--ink); background: var(--raised); border-color: var(--line);
+  }
+  .outline-action:hover, .visit-buttons button:hover, .visit-pop > button:hover,
+  .cleaning-wallet button:enabled:hover, .visit-section button:hover { background: var(--selected); }
+  .profile-card:has(.miniature-portrait), .paper-face .deed-plate, .deed-plate, .capital-summary,
+  .confirm-slip, .auction-lot, .payment-note, .recent-deal, .icon-copy,
+  .visit-section, .resident, .cleaning-note, .investment-stats > div,
+  .auction-score > div, .final-metrics div, .portfolio-switch { background: var(--raised); color: var(--ink); }
+  .tariff thead th, .tariff p, .capital-summary p, .property-state, .property-subtotal,
+  .capital-summary dl > div, .deed-ledger summary small, .investment-stats dt,
+  .rent-payers small, .property-timeline small, .visit-buttons small, .visit-section p,
+  .resident small, .visit-types, .trade-lot-info dt, .street-photo figcaption,
+  .auction-lot > span, .auction-event time, .auction-event.pass, .auction-event.timeout,
+  .lab-panel label, .lab-perspective label, .lab-hint, .lab-tools output, .lab-visit legend,
+  .recent-deal small, .final-player summary small, .final-metrics dt { color: var(--muted); }
+  .tariff .current, .auction-event.won { background: #304a37; }
+  .tariff .next, .auction-chips button { color: #ffe3b0; background: #4b3e2c; }
+  .auction-chips button:hover:not(:disabled), .auction-chips button:focus-visible { background: #655136; }
+  .tariff th small, .deed-ledger summary, .capital-total strong, .property-list button,
+  .rent-discount, .lab-link { color: var(--accent); }
+  .tariff .next th small, .money-status, .trade-lot-info .trade-mortgage { color: var(--gold); }
+  .portfolio-group header { background: color-mix(in srgb,var(--group) 17%,var(--surface)); border-color: var(--line); }
+  .portfolio-group header small, .turn-card .payment-note, .visit-pop h3 { color: var(--ink); }
+  .portfolio-group button:hover, .portfolio-group button:focus-visible { background: var(--selected); }
+  .appearance-option > span, .lab-visit label span { color: var(--ink); background: var(--raised); border-color: var(--line); }
+  .appearance-option input:checked + span, .lab-visit input:checked + span { background: var(--selected); border-color: var(--accent); }
+  .visit-pop, .visit-pop:after { background: var(--surface); border-color: #71856f; }
+  .tab { color: var(--muted); }
+  .tab small { background: var(--raised); }
+  .chat-message, .chat-message.mine { background: var(--raised); }
+  .chat-message.mine { background: #2c4435; }
+  .chat-message p { color: var(--ink); }
+  .estate-name, .cash-receipt .estate-name {
+    color: color-mix(in srgb, var(--estate) 35%, #fff8e9);
+    background: color-mix(in srgb, var(--estate) 20%, #1d2b25);
+  }
+  .dialog-feedback { background: #493b28; color: #ffe3af; }
+
+  /* The receipt's notched edge uses the same paper as its face. */
+  .cash-receipt, .bill.receipt-paper {
+    --paper: #323a30; background: linear-gradient(110deg,#ffffff06,transparent 55%),var(--paper);
+    color: var(--ink);
+  }
+  .cash-receipt span, .cash-receipt > small, .slip-head small, .bill .slip-head small,
+  .cash-receipt .transfer-arrow, .transfer-arrow { color: var(--muted); }
+  .cash-receipt .slip-head small, .bill .slip-head small { color: var(--accent); }
+  .invoice-ticket .slip-head small:first-child, .bill .slip-head small:first-child { color: var(--gold); }
+  .slip-head small + small, .bill .slip-head small + small { color: var(--muted); }
+  .cash-leg, .cash-receipt .cash-leg { background: #483830; }
+  .cash-leg:last-child, .cash-receipt .cash-leg:last-child { background: #2b4334; }
+  .cash-leg > span, .cash-receipt .cash-leg > span, .transfer-sum, .bill .transfer-sum,
+  .cash-receipt .transfer-sum { color: var(--ink); }
+  .wallet[data-cash="out"] .balance-value, .player-row[data-cash="out"] .balance-value { color: var(--loss); }
+  .wallet[data-cash="in"] .balance-value, .player-row[data-cash="in"] .balance-value { color: var(--gain); }
+
+  dialog:is([data-kind="trades"], [data-kind="counter"], [data-kind="reviewOffer"]) {
+    --deal-ink: var(--ink); --deal-paper: var(--surface); --deal-line: var(--line);
+    --give-ink: #f6b696; --give-tint: #483a2f; --take-ink: #bddeb6; --take-tint: #2c4534;
+  }
+  .trade-peers label, .trade-side { background: var(--raised); }
+  .trade-peers label:has(:checked), .trade-exchange .trade-lot:has(:checked),
+  .trade-exchange .trade-lot.located, .review-side .trade-lot.located { background: var(--selected); }
+  .trade-exchange .trade-lot:has(:disabled), .trade-picks .money-label small, .trade-tabs button,
+  .trade-totals small, .offer-title small, .trade-cash { color: var(--muted); }
+  .trade-tabs button[aria-selected="true"] { color: var(--ink); }
+  .trade-map { background: #506153; border-color: #728571; }
+  .trade-map-center, .auction-stream { background: var(--surface); }
+  .trade-map-center img { opacity: .24; }
+  .trade-map-center:has(.trade-lot-info:not(:empty)) img { opacity: .055; }
+  .map-square:not(.available) { background: color-mix(in srgb, var(--lot) 10%, #28392f); color: #bdc6b5; }
+  .trade-map .map-square.located, .trade-map .map-square:focus-visible { outline: 3px solid #ffe4a8; }
+  .trade-lot small { color: var(--gold); }
+
+  .club-panel, .club-form, .club-totals b, .club-history article b { color: var(--ink); }
+  .club-panel small, .club-history small, .club-seats small, .club-totals span { color: var(--muted); }
+  .club-account, .club-seats li, .club-totals span, .club-code button, .club-link {
+    background: var(--raised); border-color: var(--line);
+  }
+  .club-link, .club-code button { color: var(--accent); }
+  .cashbook, .fc-history, .fc-records h3, .fc-history h3, .fc-key b, .fc-record > b { color: var(--ink); }
+  .cashbook-column { --ink: var(--gain); --wash: #314536; border-color: var(--line); }
+  .cashbook-column.spend { --ink: var(--loss); --wash: #493a32; border-color: #5c4941; }
+  .cashbook-note, .cashbook-heading small, .cashbook-column small, .cashbook-column p,
+  .portfolio-switch button, .fc-tabs button, .fc-record > span, .fc-graph, .fc-period > label,
+  .fc-key[aria-pressed="false"], .fc-history .fc-empty { color: var(--muted); }
+  .fc-history, .fc-record, .fc-no-series, .fc-key { background: var(--raised); border-color: var(--line); color: var(--ink); }
+  .fc-period select { color: var(--ink); }
+  .final-metrics { background: var(--line); }
+  :focus-visible { outline-color: #ffd496; }
+}
+
+@media (max-width: 480px) {
+  .header-inner { gap: 5px; }
+  .header-right { gap: 4px; }
+}
+@media (min-width: 361px) and (max-width: 450px) {
+  .header-inner .invite-small { display: none; }
+  .header-right .invite { min-width: 31px; padding-inline: 6px; }
+  .header-right .invite svg { margin: 0; }
+}
+@media (max-width: 360px) {
+  #game > header { height: auto; }
+  .header-inner { display: grid; grid-template-columns: 1fr auto; gap: 7px 8px; padding: 8px 0; }
+  .header-inner .room-tag { position: static; margin-left: 0; }
+  .brand-identity .brand > span:last-child { transform: none; }
+  .header-right { grid-column: 1 / -1; justify-self: stretch; width: 100%; }
+  .header-right .rules-button { margin-left: auto; }
+  .wallet { justify-self: end; }
+}

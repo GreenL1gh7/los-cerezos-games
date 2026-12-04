@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fbfbf4" />
+    <meta property="og:title" content="FLIP'ОПОПИЯ" />
+    <title>FLIP'ОПОПИЯ</title>
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="flip.css" />
+    <link rel="stylesheet" href="/platform/nav.css" />
+    <script>
+      // Тема общая со «Слопопопией» (тот же ключ msc:theme), чтобы выбор сохранялся между играми.
+      (() => {
+        const key = "msc:theme";
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          let choice;
+          try { choice = localStorage.getItem(key); } catch {}
+          const dark = choice === "dark" || (choice !== "light" && system.matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.querySelector('meta[name="theme-color"]').content = dark ? "#17211e" : "#fbfbf4";
+        };
+        apply();
+        system.addEventListener("change", apply);
+        addEventListener("storage", (e) => e.key === key && apply());
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest("#themeToggle")) return;
+          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          try { localStorage.setItem(key, next); } catch {}
+          apply();
+        });
+      })();
+    </script>
+    <script type="module" src="flip-app.mjs"></script>
+    <script type="module" src="/platform/nav.mjs" data-game="flip"></script>
+  </head>
+  <body>
+    <div id="app"><p class="loading">Загрузка…</p></div>
+    <dialog id="dlg"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

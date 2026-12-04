@@ -1,0 +1,81 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f6f5ed;
+  --surface: #fbfbf4;
+  --ink: #203e32;
+  --muted: #5f6f63;
+  --line: #d5d7cb;
+  --accent: #2d5a88;
+}
+
+:root[data-theme="dark"] {
+  --bg: #101816;
+  --surface: #1b2823;
+  --ink: #edeedf;
+  --muted: #b4c1b4;
+  --line: #3b4f44;
+  --accent: #4c86c4;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-in {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  font-size: 18px;
+}
+
+.grow {
+  flex: 1;
+}
+
+.stage {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 28px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: center;
+}
+
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 14px/1 inherit;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  height: 42px;
+  padding: 0 20px;
+}

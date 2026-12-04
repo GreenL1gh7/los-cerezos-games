@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fbfbf4" />
+    <meta property="og:title" content="Los Cerezos Games — Игры для друзей" />
+    <meta
+      property="og:description"
+      content="Браузерные игры для компании: Слопопопия, FLIP'ОПОПИЯ и новые проекты. Онлайн по ссылке или с ботами."
+    />
+    <title>Los Cerezos Games</title>
+    <link rel="icon" href="/platform/favicon.svg" />
+    <link rel="stylesheet" href="/platform/hub/hub.css" />
+    <script src="/platform/theme.mjs"></script>
+  </head>
+  <body>
+    <header class="hub-header">
+      <div class="hub-wrap hub-header-in">
+        <a class="hub-brand" href="/">
+          <span class="hub-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="8" height="8" rx="2" />
+              <rect x="13" y="3" width="8" height="8" rx="2" opacity=".78" />
+              <rect x="3" y="13" width="8" height="8" rx="2" opacity=".78" />
+              <rect x="13" y="13" width="8" height="8" rx="2" />
+            </svg>
+          </span>
+          <span class="hub-brand-text">
+            <strong>Los Cerezos Games</strong>
+            <small>slopopopiya.fun</small>
+          </span>
+        </a>
+        <div class="hub-actions">
+          <a
+            class="hub-ghost"
+            href="https://github.com/NightlyNaida/los-cerezos-games"
+            target="_blank"
+            rel="noopener"
+          >
+            GitHub
+          </a>
+          <button
+            type="button"
+            class="hub-theme-btn"
+            id="themeToggle"
+            aria-label="Переключить тему"
+            title="Сменить тему"
+          >
+            <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+            </svg>
+            <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="hub-wrap hub-main">
+      <section class="hub-hero">
+        <span class="hub-eyebrow">Игровой клуб для компании</span>
+        <h1>Выбирайте игру и зовите друзей</h1>
+        <p class="hub-lead">
+          Создавайте комнату, кидайте ссылку в чат и играйте прямо в браузере — на телефоне или компьютере.
+        </p>
+      </section>
+
+      <section aria-label="Каталог игр">
+        <div id="gamesGrid" class="games-grid" aria-live="polite">
+          <div class="hub-loading">Загружаем каталог игр…</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="hub-footer">
+      <div class="hub-wrap hub-footer-in">
+        <span>Los Cerezos Games · Все игры работают прямо в браузере</span>
+        <a
+          href="https://github.com/NightlyNaida/los-cerezos-games/blob/main/docs/ADD_GAME.md"
+          target="_blank"
+          rel="noopener"
+        >
+          Как добавить новую игру →
+        </a>
+      </div>
+    </footer>
+
+    <script type="module" src="/platform/hub/hub.mjs"></script>
+  </body>
+</html>
