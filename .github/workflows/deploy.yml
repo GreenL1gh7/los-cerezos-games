@@ -1,0 +1,74 @@
+name: Check & Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Проверка игр и тесты
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate game manifests
+        run: npm run check
+
+      - name: Run unit tests
+        run: npm test
+
+  deploy:
+    name: Деплой на slopopopiya.fun
+    needs: verify
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/los-cerezos-games' }}
+          SERVICE_NAME: ${{ vars.VPS_SERVICE_NAME || 'slopopopiya' }}
+          NODE_BIN: ${{ vars.VPS_NODE_BIN || '/opt/slopopopiya/tools/node-v24.22.3/bin/node' }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "::notice::Секреты VPS_HOST / VPS_USER / VPS_SSH_KEY ещё не добавлены — деплой пропущен. Инструкция: docs/DEPLOY.md"
+            exit 0
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          PORT="${VPS_PORT:-22}"
+          ssh-keyscan -p "$PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new "${VPS_USER}@${VPS_HOST}" bash -s <<EOF
+            set -euo pipefail
+            cd "${APP_DIR}"
+            git fetch origin main
+            git checkout main
+            git reset --hard origin/main
+            chmod -R a+rX "${APP_DIR}"
+            "${NODE_BIN}" scripts/check-games.mjs
+            systemctl restart "${SERVICE_NAME}"
+            sleep 1
+            curl -sf http://127.0.0.1:4173/api/health
+            echo ""
+          EOF
