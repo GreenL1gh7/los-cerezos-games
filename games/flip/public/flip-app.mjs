@@ -8,7 +8,8 @@ import { faceArt, avatarSvg, sideIcon, CHARACTERS } from "./flip-pixels.mjs";
 
 const API = "/api/flip";
 const TITLE = "FLIP'ОПОПИЯ";
-const PRACTICE_BOTS = ["Шарик", "Пуговка", "Ватрушка", "Сухарик", "Пельмень", "Огурчик", "Кнопка", "Блинчик", "Компот"];
+// Прозвища ботов — блочные и звериные (не пересекаются с ботами «Распиздяя»).
+const PRACTICE_BOTS = ["Кубик", "Пиксель", "Булыжник", "Хрюня", "Мурзик", "Бурёнка", "Цыпа", "Рыжик", "Тузик"];
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const app = $("#app");
@@ -97,7 +98,27 @@ function sortHand(hand, side, mode) {
 }
 
 // Настройки игрока (хранятся в браузере).
-const settings = { hints: true, sort: "color", sound: true, ...(store.get("settings") || {}) };
+const settings = { hints: true, sort: "color", sound: true, music: true, ...(store.get("settings") || {}) };
+
+// Фоновая музыка (sounds/music.mp3): начинается вместе с партией, играет по кругу, в меню затихает.
+let music = null;
+function updateMusic() {
+  const inGame = S.screen === "practice" || (S.screen === "online" && !!S.data?.game);
+  if (!inGame || !settings.music) {
+    if (music && !music.paused) music.pause();
+    return;
+  }
+  try {
+    if (!music) {
+      music = new Audio("sounds/music.mp3");
+      music.loop = true;
+      music.volume = 0.35;
+    }
+    if (music.paused) music.play().catch(() => {}); // браузер может не дать играть до первого клика — тогда начнётся после него
+  } catch {}
+}
+// Если браузер не дал музыке начаться сам — запускаем при первом же клике.
+document.addEventListener("pointerdown", () => updateMusic(), { passive: true });
 
 // Короткий сигнал «ваш ход» (без файлов — синтезируется в браузере).
 let audioCtx = null;
@@ -180,6 +201,7 @@ function header(tag = "", exit = "", inGame = false) {
 // ---------- Экраны ----------
 function render() {
   document.title = TITLE;
+  updateMusic();
   if (S.screen === "home") return renderHome();
   if (S.screen === "join") return renderJoin();
   if (S.screen === "practice") return renderTable(practiceCtx());
@@ -371,7 +393,7 @@ function renderTable(ctx) {
         <span class="score" title="Очки">${p.score}</span></div>
       <small class="backs-label">${side === "day" ? "☾ их карты с ночной стороны" : "☀ их карты с дневной стороны"}</small>
       <div class="backs" title="Обратная сторона карт соперника — ими он сейчас не играет">${shown.map((f) => cardHtml(f, other(side), { cls: "mini" })).join("")}${backs.length > shown.length ? `<span class="more">+${backs.length - shown.length}</span>` : ""}</div>
-      ${vuln && me ? `<button class="catch" data-do="catch" data-id="${p.id}">Поймать!</button>` : p.count === 1 ? `<span class="last">Последняя!</span>` : ""}
+      <div class="seat-foot">${vuln && me ? `<button class="catch" data-do="catch" data-id="${p.id}">Поймать!</button>` : p.count === 1 ? `<span class="last">Последняя!</span>` : ""}</div>
     </div>`;
   };
 
@@ -380,6 +402,8 @@ function renderTable(ctx) {
   else if (!me) prompt = `Ходит ${esc(current?.name)}`;
   else if (myTurn && G.phase === "color") prompt = "Выберите цвет";
   else if (myTurn && G.phase === "drawn") prompt = "Сыграйте взятую карту или пропустите ход";
+  else if (myTurn && G.pending && !S.sel.length)
+    prompt = `Вам кидают +${G.pending.amount}! Перекиньте такой же картой (${KIND_NAMES[G.pending.kind]}) — или возьмите ${G.pending.amount}`;
   else if (myTurn && S.sel.length) prompt = `Выбрано: ${cardsWord(S.sel.length)} — нажмите «Положить»`;
   else if (myTurn && hints && !G.hand.some((c) => c.ok)) prompt = "Подходящих карт нет — возьмите из колоды";
   else if (myTurn) prompt = "Ваш ход — выберите карту";
@@ -417,6 +441,7 @@ function renderTable(ctx) {
             <span class="side-badge">${sideIcon(side)} ${side === "day" ? "День" : "Ночь"}</span>
             <span class="color-chip c-${G.color} ${side}"><i></i>${COLOR_NAMES[G.color]}</span>
             <span class="dir" title="Направление ходов">${G.dir === 1 ? "↻ по часовой" : "↺ против часовой"}</span>
+            ${G.pending ? `<span class="pending-badge" title="Следующий перекидывает такой же картой или берёт всё">Штраф копится: <b>+${G.pending.amount}</b></span>` : ""}
             <span class="round">Раунд ${G.round} · матч до ${G.target}</span>
             <span class="event" aria-live="polite">${esc(lastEvent)}</span>
           </div>
@@ -434,7 +459,7 @@ function renderTable(ctx) {
             ${G.phase === "color" && myTurn ? `<button class="btn primary" data-do="askColor">Выбрать цвет</button>` : ""}
             ${S.sel.length ? `<button class="btn primary" data-do="playSel">Положить${S.sel.length > 1 ? ` (${S.sel.length})` : ""}</button><button class="btn" data-do="clearSel">Отмена</button>` : ""}
             ${G.phase === "drawn" && myTurn ? `<button class="btn" data-do="pass">Пропустить ход</button>` : ""}
-            <button class="btn ${nothingToPlay ? "primary nudge" : ""}" data-do="draw" ${myTurn && G.phase === "play" ? "" : "disabled"}>Взять карту</button>
+            <button class="btn ${nothingToPlay ? "primary nudge" : ""}" data-do="draw" ${myTurn && G.phase === "play" ? "" : "disabled"}>${G.pending && myTurn ? `Взять ${G.pending.amount}` : "Взять карту"}</button>
           </div>
           <div class="hand ${canPick ? "active" : ""} ${hints ? "hints" : ""}">${hand
             .map(
@@ -467,13 +492,75 @@ function renderTable(ctx) {
       const sc = fly.by === you ? Math.min(1, from.width / to.width) : 0.4;
       top.animate(
         [{ transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotate(-14deg)` }, { transform: "none" }],
-        { duration: 420, easing: "cubic-bezier(.2,.8,.25,1)" },
+        { duration: FLY_MS, easing: "cubic-bezier(.3,.7,.3,1)" },
       );
     }
   }
-  S.prev = { key: ctx.key, side, n: G.lastPlay?.n };
+  // Карты, взятые из колоды, летят из колоды: мне — в руку, соперникам — к их месту за столом.
+  if (S.prev && S.prev.key === ctx.key && !ghost && S.prev.counts) animateDraws(G, you, S.prev);
+  S.prev = {
+    key: ctx.key,
+    side,
+    n: G.lastPlay?.n,
+    counts: Object.fromEntries(G.players.map((p) => [p.id, p.count])),
+    hand: (G.hand || []).map((c) => c.id),
+  };
 
   afterTable(ctx, myTurn);
+}
+
+// ---------- Полёт карт из колоды ----------
+const FLY_MS = 600;
+function flyGhost(html, from, to, delay = 0) {
+  if (!from || !to || !html) return;
+  const wrap = document.createElement("div");
+  wrap.className = "flyer";
+  wrap.innerHTML = html;
+  const card = wrap.firstElementChild;
+  if (!card) return;
+  card.style.setProperty("--w", `${from.width}px`);
+  card.removeAttribute("data-do");
+  wrap.style.cssText = `position:fixed;left:${from.left}px;top:${from.top}px;z-index:35;pointer-events:none`;
+  document.body.append(wrap);
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const sc = Math.max(0.2, Math.min(1.2, to.width / from.width));
+  wrap
+    .animate(
+      [{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${sc}) rotate(12deg)`, opacity: 0.85 }],
+      { duration: FLY_MS, delay, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" },
+    )
+    .finished.then(() => wrap.remove(), () => wrap.remove());
+}
+
+function animateDraws(G, you, prev) {
+  const deckEl = $("#app .draw .fc");
+  const deck = deckEl?.getBoundingClientRect();
+  if (!deck) return;
+  for (const p of G.players) {
+    const was = prev.counts[p.id];
+    if (was == null || p.count <= was) continue;
+    if (p.id === you) {
+      // Новые карты в моей руке «прилетают» из колоды по очереди.
+      const fresh = (G.hand || []).filter((c) => !prev.hand.includes(c.id));
+      fresh.forEach((c, i) => {
+        const el = $(`#app .hand [data-card="${c.id}"]`);
+        if (!el) return;
+        const to = el.getBoundingClientRect();
+        const dx = deck.left + deck.width / 2 - (to.left + to.width / 2);
+        const dy = deck.top + deck.height / 2 - (to.top + to.height / 2);
+        el.animate(
+          [{ transform: `translate(${dx}px, ${dy}px) scale(${deck.width / to.width}) rotate(-12deg)`, opacity: 0.9 }, { transform: "none", opacity: 1 }],
+          { duration: FLY_MS, delay: i * 110, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" },
+        );
+      });
+    } else {
+      // Соперник взял — к нему летят карты из колоды (не больше 10, чтобы не мельтешило).
+      const seat = $(`#app [data-seat="${p.id}"] .ava`)?.getBoundingClientRect();
+      const n = Math.min(10, p.count - was);
+      for (let i = 0; i < n; i++) flyGhost(deckEl.outerHTML, deck, seat, i * 110);
+    }
+  }
 }
 
 // ---------- Закат и рассвет при «Перевороте» ----------
@@ -651,6 +738,8 @@ function showSettings() {
       <span><b>Подсвечивать карты, которые можно положить</b><br><small class="muted">Если выключить, все карты выглядят одинаково — ищите ходы сами.</small></span></label>
     <label class="check"><input type="checkbox" id="setSound" ${settings.sound ? "checked" : ""} />
       <span><b>Звуковой сигнал, когда наступает мой ход</b></span></label>
+    <label class="check"><input type="checkbox" id="setMusic" ${settings.music ? "checked" : ""} />
+      <span><b>Музыка во время партии</b></span></label>
     <div class="setting">
       <b>Сортировка карт в руке</b>
       <div class="seg" role="group">
@@ -706,6 +795,9 @@ function showRules() {
       <p><b>Ход.</b> Положите карту того же цвета, того же числа или того же действия, что лежит сверху. Нечем ходить — возьмите карту; если она подходит, её можно сразу сыграть.</p>
       <p><b>Как ходить.</b> Нажмите на карту — она поднимется. Нажмите на неё ещё раз или на кнопку «Положить».</p>
       <p><b>Одинаковые карты.</b> Если у вас несколько карт одного цвета и значения (например, две «7 редстоун»), выберите их все и положите за один ход. Игра не подсказывает, что у вас есть пара, — заметить её ваша задача. Действия срабатывают за каждую карту: два «+1» — это +2, два «Пропуска» пропускают двоих.</p>
+      <p><b>Штраф можно перекинуть.</b> Вам кинули +1, +5 или «Любой цвет +2»? Положите такую же карту — и штраф копится дальше:
+      на +1 кладут +1, и следующий уже должен взять 2, и так пока у кого-то не найдётся такой карты. Тот берёт всё накопленное и пропускает ход.
+      «Тяни до цвета» не копится.</p>
       <p><b>Две стороны.</b> Свою руку вы видите активной стороной, а у соперников и у колоды — обратную. Это подсказка: видно, что у кого окажется после переворота.</p>
       <h3>${sideIcon("day")} День — редстоун, золото, изумруд, лазурит</h3>
       <ul>
@@ -773,7 +865,8 @@ function tickBots() {
   if (g.phase === "roundover" || g.phase === "matchover") return;
   const cur = g.players[g.turn];
   if (!cur.bot) return;
-  const pause = (g.phase === "drawn" ? 650 : 1000) + Math.max(0, (S.fxUntil || 0) - Date.now());
+  // Темп ботов — чтобы успевать видеть, как летят карты.
+  const pause = (g.phase === "drawn" ? 900 : 1300) + Math.max(0, (S.fxUntil || 0) - Date.now());
   botTimer = setTimeout(
     () => {
       const move = botAction(g, cur.id);
@@ -1128,6 +1221,11 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "roomTarget") doAction("target", { value: Number(e.target.value) });
+  if (e.target.id === "setMusic") {
+    settings.music = e.target.checked;
+    saveSettings();
+    updateMusic();
+  }
   if (e.target.id === "setSound") {
     settings.sound = e.target.checked;
     saveSettings();

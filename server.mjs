@@ -40,7 +40,7 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-async function serveFile(res, baseDir, relPath, { cacheControl = "no-cache" } = {}) {
+async function serveFile(req, res, baseDir, relPath, { cacheControl = "no-cache" } = {}) {
   const safeBase = resolve(baseDir);
   const cleaned = relPath.replace(/^\/+/, "");
   const filePath = resolve(safeBase, cleaned);
@@ -53,12 +53,36 @@ async function serveFile(res, baseDir, relPath, { cacheControl = "no-cache" } = 
     if (!info.isFile()) return false;
     const body = await readFile(filePath);
     const type = MIME_TYPES[extname(filePath).toLowerCase()] || "application/octet-stream";
+    const total = body.length;
+    const range = req.headers.range;
+    if (range && /^bytes=\d*-\d*$/.test(range)) {
+      const [startStr, endStr] = range.slice(6).split("-");
+      const start = startStr ? Number(startStr) : Math.max(0, total - Number(endStr));
+      const end = endStr ? Math.min(total - 1, Number(endStr)) : total - 1;
+      if (start > end || start >= total) {
+        res.writeHead(416, { "Content-Range": `bytes */${total}` }).end();
+        return true;
+      }
+      const chunk = body.subarray(start, end + 1);
+      res
+        .writeHead(206, {
+          "Content-Type": type,
+          "Content-Range": `bytes ${start}-${end}/${total}`,
+          "Accept-Ranges": "bytes",
+          "Content-Length": String(chunk.length),
+          "Cache-Control": cacheControl,
+        })
+        .end(req.method === "HEAD" ? undefined : chunk);
+      return true;
+    }
     res
       .writeHead(200, {
         "Content-Type": type,
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(total),
         "Cache-Control": cacheControl,
       })
-      .end(body);
+      .end(req.method === "HEAD" ? undefined : body);
     return true;
   } catch {
     return false;
@@ -155,7 +179,7 @@ export async function createServer({ dataDir = DATA_DIR, publicOrigin = PUBLIC_O
       // 4. Shared platform files (/platform/*)
       if (pathname.startsWith("/platform/")) {
         const rel = pathname.slice("/platform/".length);
-        if (await serveFile(res, PLATFORM_DIR, rel)) return;
+        if (await serveFile(req, res, PLATFORM_DIR, rel)) return;
         res.writeHead(404).end("Not found");
         return;
       }
@@ -178,11 +202,11 @@ export async function createServer({ dataDir = DATA_DIR, publicOrigin = PUBLIC_O
             await game.renderIndex(req, res, url);
             return;
           }
-          if (await serveFile(res, game.publicDirPath, "index.html", { cacheControl: "no-cache" })) {
+          if (await serveFile(req, res, game.publicDirPath, "index.html", { cacheControl: "no-cache" })) {
             return;
           }
         }
-        if (await serveFile(res, game.publicDirPath, rel)) return;
+        if (await serveFile(req, res, game.publicDirPath, rel)) return;
       }
 
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not found");

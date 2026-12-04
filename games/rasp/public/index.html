@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#2b2a26" />
+    <meta property="og:title" content="Распиздяй" />
+    <title>Распиздяй</title>
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="rasp.css" />
+    <link rel="stylesheet" href="/platform/nav.css" />
+    <script>
+      // Тема общая со «Слопопопией» (тот же ключ msc:theme): светлая — день в камере, тёмная — ночь под лампой.
+      (() => {
+        const key = "msc:theme";
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+          let choice;
+          try { choice = localStorage.getItem(key); } catch {}
+          const dark = choice === "dark" || (choice !== "light" && system.matches);
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+        };
+        apply();
+        system.addEventListener("change", apply);
+        addEventListener("storage", (e) => e.key === key && apply());
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest("#themeToggle")) return;
+          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          try { localStorage.setItem(key, next); } catch {}
+          apply();
+        });
+      })();
+    </script>
+    <script type="module" src="rasp-app.mjs"></script>
+    <script type="module" src="/platform/nav.mjs" data-game="rasp"></script>
+  </head>
+  <body>
+    <!-- Фильтры: «трафаретные» края мастей и «шершавые» заголовки -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="stencil" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="worn" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="n" />
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25" result="holes" />
+        <feComposite in="SourceGraphic" in2="holes" operator="in" />
+      </filter>
+    </svg>
+    <div id="app"><p class="loading">Загрузка…</p></div>
+    <dialog id="dlg"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -172,7 +172,15 @@ code, .code { font-family: ui-monospace, Consolas, monospace; letter-spacing: 2p
 .catch { border: 0; border-radius: 6px; background: #ff7a59; color: #fff; font-weight: 700; padding: 6px 12px; animation: pulse 1s infinite; justify-self: start; }
 @keyframes pulse { 50% { transform: scale(1.07); } }
 
-.center { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 6vw, 80px); padding: 10px 0 44px; }
+/* Колода и сброс стоят на месте: середина — фиксированного размера, сколько бы текста в ней ни было. */
+.center {
+  display: grid; grid-template-columns: 1fr 280px 1fr; align-items: center;
+  column-gap: clamp(20px, 5vw, 70px); padding: 10px 0 44px;
+}
+.center > .draw { justify-self: end; }
+/* Строка «Последняя!/Поймать!» у соперника — место под неё есть всегда, чтобы стол не прыгал. */
+.seat-foot { min-height: 30px; display: flex; align-items: center; }
+.center > .discard { justify-self: start; }
 .pile-label {
   position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 16px;
   font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; opacity: .85;
@@ -187,15 +195,27 @@ code, .code { font-family: ui-monospace, Consolas, monospace; letter-spacing: 2p
   content: ""; position: absolute; inset: 0; border-radius: 6px; background: #00000059; transform: translate(5px, 5px); z-index: -1;
 }
 .pile.draw::after { transform: translate(10px, 10px); background: #00000033; }
-.info { display: grid; gap: 10px; justify-items: center; font-size: 15px; text-align: center; max-width: 280px; }
+.info {
+  display: grid; gap: 8px; justify-items: center; align-content: center; font-size: 15px; text-align: center;
+  width: 280px; height: 230px; overflow: hidden;
+}
 .side-badge { display: inline-flex; align-items: center; gap: 8px; font: 700 24px var(--serif); }
 .side-badge .px { width: 26px; height: 26px; }
 .side-night .side-badge { color: #d9c8ff; }
 .side-day .side-badge { color: #ffe08a; }
+.pending-badge {
+  display: inline-flex; gap: 6px; align-items: center; padding: 5px 12px; border-radius: 6px;
+  background: #ff7a59; color: #fff; font-weight: 700; box-shadow: inset 2px 2px 0 #ffffff40, inset -2px -2px 0 #0003;
+  animation: pulse 1s infinite;
+}
+.pending-badge b { font-size: 18px; }
 .color-chip { display: inline-flex; align-items: center; gap: 8px; background: #0000004d; padding: 5px 14px 5px 6px; border-radius: 6px; font-weight: 700; }
 .color-chip i { width: 22px; height: 22px; border-radius: 4px; background: var(--cc); box-shadow: inset 2px 2px 0 #ffffff50, inset -2px -2px 0 #00000040; }
 .dir, .round { opacity: .85; }
-.event { font-size: 13px; opacity: .85; min-height: 2.6em; }
+.event {
+  font-size: 13px; opacity: .85; height: 2.6em; line-height: 1.3; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
 
 .me { background: #00000033; border-radius: 10px; padding: 12px 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .me > * { min-width: 0; }
@@ -419,8 +439,10 @@ dialog h2 { font: 700 23px/1.25 var(--serif); }
   .backs .fc { margin-left: -6px; }
   .fc.mini { --w: 22px; }
   .fc.big { --w: 86px; }
-  .center { gap: 12px; }
-  .info { font-size: 12px; gap: 6px; }
+  .center { grid-template-columns: 1fr 140px 1fr; column-gap: 10px; }
+  .info { font-size: 12px; gap: 6px; width: 140px; height: 170px; }
+  .pending-badge { padding: 3px 8px; font-size: 12px; }
+  .pending-badge b { font-size: 14px; }
   .side-badge { font-size: 17px; }
   .side-badge .px { width: 18px; height: 18px; }
   .event, .backs-label, .pile-label small { display: none; }

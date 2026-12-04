@@ -128,6 +128,8 @@ export const topCard = (g) => g.discard[g.discard.length - 1];
 export const topFace = (g) => topCard(g)[g.side];
 
 export function playable(g, face) {
+  // Копится штраф (+1/+5/+2) — перекинуть можно только такой же картой.
+  if (g.pending) return face.k === g.pending.kind;
   if (WILDS.has(face.k)) return true;
   if (face.c === g.color) return true;
   const t = topFace(g);
@@ -227,6 +229,7 @@ function startRound(g) {
   g.dealer = (g.dealer + 1) % n;
   g.turn = (g.dealer + 1) % n;
   g.phase = "play";
+  g.pending = null;
   g.turnAt = Date.now();
   log(g, `Раунд ${g.round}. Первая карта — ${describe(first.day)}. Ходит ${g.players[g.turn].name}`);
 }
@@ -303,6 +306,15 @@ export function act(g, pid, action, payload = {}) {
   }
   if (action === "draw") {
     if (g.phase !== "play") throw fail("Вы уже взяли карту — сыграйте её или пропустите ход");
+    // Накопились штрафные (+1/+5/+2) — нечем перекинуть или не хочешь: берёшь всё и пропускаешь ход.
+    if (g.pending) {
+      const { amount } = g.pending;
+      g.pending = null;
+      const got = drawCards(g, p, amount);
+      log(g, `${p.name} берёт ${got.length} и пропускает ход`);
+      setTurn(g, 1);
+      return;
+    }
     const [card] = drawCards(g, p, 1);
     if (!card) {
       log(g, `${p.name} не может взять карту — колода пуста`);
@@ -379,10 +391,17 @@ function play(g, pi, { card, cards, color, shout } = {}) {
     case "draw1":
     case "draw5":
     case "wild2": {
+      // Штраф копится: следующий может перекинуть такой же картой, тогда берёт уже следующий за ним.
       const k = (f.k === "draw1" ? 1 : f.k === "draw5" ? 5 : 2) * m;
-      const got = drawCards(g, next, k);
-      log(g, `${next.name} берёт ${got.length} и пропускает ход`);
-      step = 2;
+      const amount = (g.pending?.kind === f.k ? g.pending.amount : 0) + k;
+      g.pending = { kind: f.k, amount };
+      if (!p.hand.length) {
+        // Последней картой кинули штраф — следующий берёт сразу (это идёт в очки).
+        const got = drawCards(g, next, amount);
+        g.pending = null;
+        log(g, `${next.name} берёт ${got.length}`);
+      } else log(g, `Штраф копится: +${amount}. ${next.name} перекидывает такой же картой или берёт ${amount}`);
+      step = 1;
       break;
     }
     case "wildcolor": {
@@ -523,6 +542,7 @@ export function view(g, pid) {
     result: g.result,
     champion: g.champion || null,
     log: g.log.slice(-60),
+    pending: g.pending || null, // накопленный штраф: { kind, amount }
     players: g.players.map((p, i) => ({
       id: p.id,
       name: p.name,

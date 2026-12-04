@@ -9,4 +9,5 @@
 *.yml text eol=lf
 *.webp binary
 *.wav binary
+*.mp3 binary
 *.png binary

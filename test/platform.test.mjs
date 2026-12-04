@@ -39,7 +39,7 @@ test("platform routes, redirects, and both game APIs work end-to-end", async (t)
   const { games } = await gamesRes.json();
   assert.deepEqual(
     games.map((g) => g.slug),
-    ["monopoly", "flip"],
+    ["monopoly", "flip", "rasp"],
   );
 
   const healthRes = await fetch(`${base}/api/health`);
@@ -97,6 +97,9 @@ test("platform routes, redirects, and both game APIs work end-to-end", async (t)
   const flipCss = await fetch(`${base}/flip/flip.css`);
   assert.equal(flipCss.status, 200);
 
+  const flipMusic = await fetch(`${base}/flip/sounds/music.mp3`, { method: "HEAD" });
+  assert.equal(flipMusic.status, 200);
+
   // Flip room creation API
   const flipCreate = await fetch(`${base}/api/flip`, {
     method: "POST",
@@ -109,6 +112,30 @@ test("platform routes, redirects, and both game APIs work end-to-end", async (t)
   assert.ok(flipCreate.status === 200 || flipCreate.status === 201);
   const flipRoom = await flipCreate.json();
   assert.ok(flipRoom.room || flipRoom.code, "Flip room code should be returned");
+
+  // Rasp routes, assets & room creation API
+  const raspNoSlash = await fetch(`${base}/rasp`, { redirect: "manual" });
+  assert.equal(raspNoSlash.status, 302);
+  assert.equal(raspNoSlash.headers.get("location"), "/rasp/");
+
+  const raspHtml = await (await fetch(`${base}/rasp/`)).text();
+  assert.match(raspHtml, /rasp-app\.mjs/);
+  assert.match(raspHtml, /\/platform\/nav\.mjs/);
+
+  const raspSound = await fetch(`${base}/rasp/sounds/start.mp3`, { method: "HEAD" });
+  assert.equal(raspSound.status, 200);
+
+  const raspCreate = await fetch(`${base}/api/rasp`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + "c".repeat(32),
+    },
+    body: JSON.stringify({ action: "create", name: "Кореш" }),
+  });
+  assert.ok(raspCreate.status === 200 || raspCreate.status === 201);
+  const raspRoom = await raspCreate.json();
+  assert.ok(raspRoom.room || raspRoom.code, "Rasp room code should be returned");
 
   // Path traversal protection
   const traversal = await fetch(`${base}/platform/%2e%2e/server.mjs`);
