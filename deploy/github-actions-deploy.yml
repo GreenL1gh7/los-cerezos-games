@@ -43,7 +43,8 @@ jobs:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
           APP_DIR: ${{ vars.VPS_APP_DIR || '/opt/los-cerezos-games' }}
-          SERVICE_NAME: ${{ vars.VPS_SERVICE_NAME || 'los-cerezos-games' }}
+          SERVICE_NAME: ${{ vars.VPS_SERVICE_NAME || 'slopopopiya' }}
+          NODE_BIN: ${{ vars.VPS_NODE_BIN || '/opt/slopopopiya/tools/node-v24.22.3/bin/node' }}
         run: |
           if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
             echo "::notice::Секреты VPS_HOST / VPS_USER / VPS_SSH_KEY ещё не добавлены — деплой пропущен. Инструкция: docs/DEPLOY.md"
@@ -64,7 +65,8 @@ jobs:
             git fetch origin main
             git checkout main
             git reset --hard origin/main
-            npm run check
+            chmod -R a+rX "${APP_DIR}"
+            "${NODE_BIN}" scripts/check-games.mjs
             systemctl restart "${SERVICE_NAME}"
             sleep 1
             curl -sf http://127.0.0.1:4173/api/health
