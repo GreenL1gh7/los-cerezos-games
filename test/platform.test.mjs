@@ -37,10 +37,20 @@ test("platform routes, redirects, and both game APIs work end-to-end", async (t)
   const gamesRes = await fetch(`${base}/api/games`);
   assert.equal(gamesRes.status, 200);
   const { games } = await gamesRes.json();
-  assert.deepEqual(
-    games.map((g) => g.slug),
-    ["monopoly", "flip", "mafia", "rasp"],
-  );
+  const slugs = games.map((g) => g.slug);
+  for (const core of ["monopoly", "flip", "mafia", "rasp"]) {
+    assert.ok(slugs.includes(core), `core game "${core}" should be registered`);
+  }
+
+  // Every registered game (including newly added ones) must redirect /<slug> -> /<slug>/ and serve HTML
+  for (const g of games) {
+    const redir = await fetch(`${base}/${g.slug}`, { redirect: "manual" });
+    assert.equal(redir.status, 302, `expected 302 for /${g.slug}`);
+    assert.equal(redir.headers.get("location"), `/${g.slug}/`);
+    const page = await fetch(`${base}/${g.slug}/`);
+    assert.equal(page.status, 200, `expected 200 for /${g.slug}/`);
+    assert.match(await page.text(), /<!doctype html>/i);
+  }
 
   const healthRes = await fetch(`${base}/api/health`);
   assert.equal(healthRes.status, 200);
