@@ -145,11 +145,28 @@ function cardHtml(c, { cls = "", button = false, attrs = "" } = {}) {
 }
 // У маленьких рубашек (веер соперника) — упрощённый рисунок, у больших — полный.
 const backHtml = (cls = "") => `<div class="card back ${cls}">${/\bxs\b/.test(cls) ? "" : CARD_BACK}</div>`;
+// Своя аватарка из профиля платформы (если есть — выбирать персонажа не нужно).
+const profileFace = () => {
+  try {
+    return localStorage.getItem("msc:profile-avatar");
+  } catch {
+    return null;
+  }
+};
 function avatarHtml(a, cls = "") {
+  // Личная аватарка и значки игрока из профиля платформы (если есть) — см. /platform/profile.mjs.
+  const key = `av:${a?.ch}:${a?.color}`;
+  const face = window.lcFaces?.[key];
+  const html = face ? `<span class="ava ${cls}"><img src="${esc(face)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span>` : gameAvatarHtml(a, cls);
+  return window.lcMedals ? window.lcMedals(key, html) : html;
+}
+
+function gameAvatarHtml(a, cls = "") {
   const col = AVATAR_COLORS[a?.color] || AVATAR_COLORS[0];
   return `<span class="ava ${cls}" style="--ac:${col.hex}">${AVATARS[a?.ch] || AVATARS[0]}</span>`;
 }
 function avatarPicker(sel, taken = []) {
+  if (profileFace()) return `<p class="muted">Вместо хомяка за столом будет ваша аватарка из профиля.</p>`;
   const usedCh = new Set(taken.map((a) => a?.ch));
   const usedCol = new Set(taken.map((a) => a?.color));
   return `<div class="picker">
@@ -279,6 +296,9 @@ function renderLobby(d) {
     </main>`;
 }
 
+// Пришли личные аватарки игроков из профиля платформы — перерисовать.
+addEventListener("lc:faces", () => render());
+
 function practiceCtx() {
   return { G: view(S.practice.g, "me"), you: "me", host: "me", online: false, key: "practice", tag: "С ботами", wins: S.practice.wins || {} };
 }
@@ -307,6 +327,7 @@ function selectionKind(G) {
 }
 
 function renderTable(ctx) {
+  window.dispatchEvent(new CustomEvent("lc:game", { detail: { game: "babah", key: ctx.key, you: ctx.you, view: ctx.G } })); // достижения и аватарки платформы
   const { G, you } = ctx;
   const me = G.players.find((p) => p.id === you);
   const current = G.players.find((p) => p.id === G.turn);
