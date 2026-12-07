@@ -95,32 +95,40 @@ function rasp(view, you, mem, out) {
   }
 }
 
-// ---------- БАБАХ! ----------
+// ---------- Носок судьбы (путь игры — babah) ----------
+const SOCK_ADULT = ["Проснулся не один", "Утренняя бодрость", "Душ вдвоём", "Чужие трусы", "Свидание вслепую", "Порвался", "Мама зашла не вовремя", "Соседи стучат в стену"];
 function babah(view, you, mem, out) {
   const me = nameOf(view, you);
   if (!me) return;
   for (const { text: t } of fresh(mem, view.log, (e) => e.id, (e) => e.text)) {
-    if (t.startsWith("Раздача:")) mem.def = 0;
-    if (t.startsWith(me + " тянет Петарду — и заливает")) {
-      out.add("defuse");
-      mem.def = (mem.def || 0) + 1;
-      out.max("defuseGame", mem.def);
+    if (t.startsWith("Раздача:")) {
+      mem.first = false;
+      mem.keysAt = null;
     }
-    if (t === `БАБАХ! ${me} взрывается на Петарде`) out.add("boom");
-    if (t.startsWith(me + ": «Ни фига!»")) out.add("nope");
-    if (t.startsWith(me + " играет пару ")) out.add("pair");
-    if (t.startsWith(me + " играет три ")) {
-      out.add("pair");
-      out.add("triple");
+    if (t === `${me} уходит на пару — карт больше нет! Первым! 🎓`) mem.first = true;
+    if (t === `${me} возвращается в общагу за ключами!`) mem.first = false;
+    if (t.startsWith(me + " играет «")) {
+      const card = /«(.+?)»/.exec(t)?.[1];
+      if (card === "Не моё!") out.add("dump");
+      if (SOCK_ADULT.includes(card)) out.add("adult");
     }
-    if (t === me + " играет «Наезд»") out.add("attack");
-    if (t.endsWith(" — последний выживший. Победа!")) {
+    if (t.includes(" играет «Ты забыл ключи!» → ")) mem.keysAt = t.startsWith(me + " играет ") ? t.split(" → ")[1] : null;
+    if (mem.keysAt && t === `${mem.keysAt} возвращается в общагу за ключами!`) {
+      out.add("keys");
+      mem.keysAt = null;
+    }
+    if (t.startsWith(me + " отстирывает Дырявый носок")) out.add("wash");
+    if (t.startsWith(me + ": «Отмазка!»")) out.add("nope");
+    if (t === `${me} роняет Дырявый носок — позор и проигрыш!`) out.add("drop");
+    if (t.startsWith("Партия окончена. Проиграл ")) {
       out.add("played");
-      if (t.startsWith(me + " — ")) {
+      if (t === `Партия окончена. Проиграл ${me} 🧦`) out.add("lost");
+      else out.add("safe");
+      if (view.winner != null ? view.winner === you : mem.first) {
         out.add("won");
         if (view.players.length >= 5) out.add("wonBig");
-        if (!mem.def) out.add("wonClean");
       }
+      mem.first = false;
     }
   }
 }
