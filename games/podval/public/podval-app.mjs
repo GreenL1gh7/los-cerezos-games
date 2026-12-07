@@ -118,7 +118,14 @@ function header(tag = "", { exit = false, side = false } = {}) {
     <button class="quiet icon" id="themeToggle" title="Сменить тему" aria-label="Сменить тему">${ICON.theme}</button>
   </div></header>`;
 }
-const badgeHtml = (name, color, cls = "") =>
+// Личная аватарка и значки игрока из профиля платформы (если есть) — см. /platform/profile.mjs.
+const badgeHtml = (name, color, cls = "") => {
+  const key = "col:" + color;
+  const face = window.lcFaces?.[key];
+  const html = face ? `<span class="tok ${cls}"><img src="${esc(face)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span>` : gameBadgeHtml(name, color, cls);
+  return window.lcMedals ? window.lcMedals(key, html) : html;
+};
+const gameBadgeHtml = (name, color, cls = "") =>
   `<span class="tok ${cls}" style="--pc:${(AVATAR_COLORS[color] || AVATAR_COLORS[0]).hex}">${esc((name || "?").replace(/^Бот\s+/, "").slice(0, 1).toUpperCase())}</span>`;
 function colorPicker(sel, taken = []) {
   const used = new Set(taken);
@@ -437,8 +444,12 @@ function epilogueHtml(G, ctx) {
   </section>`;
 }
 
+// Пришли личные аватарки игроков из профиля платформы — перерисовать.
+addEventListener("lc:faces", () => render());
+
 function renderGame(d) {
   const G = d.game;
+  window.dispatchEvent(new CustomEvent("lc:game", { detail: { game: "podval", key: d.room, you: d.you, view: G } })); // достижения и аватарки платформы
   const ctx = { you: d.you, host: d.host, wins: d.wins };
   const me = G.players.find((p) => p.id === d.you);
   // Звуки и заголовок вкладки
