@@ -118,8 +118,8 @@ test("/api/profile end-to-end: вход через аккаунт Слопопо
   assert.equal(me.user.login, "Аня");
   assert.ok(me.profile.unlocked["all.welcome"], "медаль за регистрацию");
 
-  const tr = await (await post("/api/profile", { action: "track", game: "babah", add: { played: 1, won: 1, defuse: 1 } }, anya)).json();
-  assert.ok(tr.fresh.includes("babah.win") && tr.fresh.includes("babah.defuse"));
+  const tr = await (await post("/api/profile", { action: "track", game: "babah", add: { played: 1, won: 1, drop: 1 } }, anya)).json();
+  assert.ok(tr.fresh.includes("babah.win") && tr.fresh.includes("babah.drop"));
   assert.equal((await post("/api/profile", { action: "badges", badges: ["babah.win", "all.welcome"] }, anya)).status, 400); // на показ — только один значок
   assert.equal((await post("/api/profile", { action: "badges", badges: ["babah.win"] }, anya)).status, 200);
   assert.equal((await post("/api/profile", { action: "badges", badges: ["mafia.win"] }, anya)).status, 400);
