@@ -157,12 +157,29 @@ function saveSettings() {
   store.set("settings", settings);
 }
 
+// Своя аватарка из профиля платформы (если есть — выбирать персонажа не нужно).
+const profileFace = () => {
+  try {
+    return localStorage.getItem("msc:profile-avatar");
+  } catch {
+    return null;
+  }
+};
 function avatarHtml(a, cls = "") {
+  // Личная аватарка и значки игрока из профиля платформы (если есть) — см. /platform/profile.mjs.
+  const key = `av:${a?.ch}:${a?.color}`;
+  const face = window.lcFaces?.[key];
+  const html = face ? `<span class="ava ${cls}"><img src="${esc(face)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span>` : gameAvatarHtml(a, cls);
+  return window.lcMedals ? window.lcMedals(key, html) : html;
+}
+
+function gameAvatarHtml(a, cls = "") {
   const col = AVATAR_COLORS[a?.color] || AVATAR_COLORS[0];
   return `<span class="ava ${cls}" style="--ac:${col.hex}">${avatarSvg(a)}</span>`;
 }
 
 function avatarPicker(sel, taken = []) {
+  if (profileFace()) return `<p class="muted">Вместо персонажа за столом будет ваша аватарка из профиля.</p>`;
   const usedCh = new Set(taken.map((a) => a?.ch));
   const usedCol = new Set(taken.map((a) => a?.color));
   return `<div class="picker">
@@ -333,6 +350,9 @@ function renderLobby(d) {
     </main>`;
 }
 
+// Пришли личные аватарки игроков из профиля платформы — перерисовать.
+addEventListener("lc:faces", () => render());
+
 function practiceCtx() {
   return { G: view(S.practice.g, "me"), you: "me", host: "me", online: false, key: "practice", tag: "Игра с ботами" };
 }
@@ -357,6 +377,7 @@ function cleanSelection(G, canPick) {
 }
 
 function renderTable(ctx) {
+  window.dispatchEvent(new CustomEvent("lc:game", { detail: { game: "flip", key: ctx.key, you: ctx.you, view: ctx.G } })); // достижения и аватарки платформы
   const { G, you } = ctx;
   const side = G.side;
   const me = G.players.find((p) => p.id === you);
